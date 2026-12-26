@@ -1,0 +1,90 @@
+name: Spec sync
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [openapi-updated]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download the published spec
+        run: |
+          curl -fsSL https://pocketalert.app/openapi.json -o "$RUNNER_TEMP/openapi.json"
+          jq empty "$RUNNER_TEMP/openapi.json"
+          cp "$RUNNER_TEMP/openapi.json" spec/openapi.json
+
+      - name: Detect changes
+        id: diff
+        run: |
+          if git diff --quiet -- spec/openapi.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: shivammathur/setup-php@v2
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v7
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          node-version: 24
+
+      - uses: ramsey/composer-install@v4
+        if: steps.diff.outputs.changed == 'true'
+
+      - name: Run contract tests against the new spec
+        id: contract
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          set +e
+          bash scripts/contract-test.sh > "$RUNNER_TEMP/contract.log" 2>&1
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ]; then
+            echo "result=passed" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=failed" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            echo 'log<<CONTRACT_LOG_EOF'
+            tail -n 80 "$RUNNER_TEMP/contract.log"
+            echo 'CONTRACT_LOG_EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: peter-evans/create-pull-request@v8
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          branch: chore/sync-openapi-spec
+          delete-branch: true
+          add-paths: spec/openapi.json
+          commit-message: 'chore: sync OpenAPI spec'
+          title: 'chore: sync OpenAPI spec'
+          body: |
+            The published spec at https://pocketalert.app/openapi.json changed.
+
+            **Contract tests against the new spec: ${{ steps.contract.outputs.result }}**
+
+            ${{ steps.contract.outputs.result == 'failed' && 'The SDK no longer matches the API contract: update the affected resources and models before merging.' || 'The SDK still matches the spec. Review the diff for new endpoints or fields worth exposing.' }}
+
+            <details><summary>Contract test output</summary>
+
+            ```
+            ${{ steps.contract.outputs.log }}
+            ```
+
+            </details>

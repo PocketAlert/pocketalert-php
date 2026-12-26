@@ -1,0 +1,69 @@
+{
+    "name": "pocketalert/pocketalert-php",
+    "description": "Official PHP SDK for the Pocket Alert push-notification API",
+    "type": "library",
+    "keywords": [
+        "pocketalert",
+        "pocket alert",
+        "push",
+        "push notifications",
+        "notifications",
+        "alerts",
+        "api",
+        "sdk"
+    ],
+    "homepage": "https://pocketalert.app",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Pocket Alert",
+            "email": "info@pocketalert.app",
+            "homepage": "https://pocketalert.app"
+        }
+    ],
+    "support": {
+        "email": "info@pocketalert.app",
+        "issues": "https://github.com/PocketAlert/pocketalert-php/issues",
+        "source": "https://github.com/PocketAlert/pocketalert-php",
+        "docs": "https://info.pocketalert.app/"
+    },
+    "require": {
+        "php": "^8.1",
+        "ext-json": "*",
+        "guzzlehttp/guzzle": "^7.5"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^10.5 || ^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "PocketAlert\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "PocketAlert\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "@php vendor/bin/phpunit --testsuite unit",
+        "test:contract": "@php vendor/bin/phpunit --testsuite contract",
+        "analyse": "@php vendor/bin/phpstan analyse --no-progress --memory-limit=1G",
+        "cs": "@php vendor/bin/php-cs-fixer fix --dry-run --diff --show-progress=none",
+        "cs:fix": "@php vendor/bin/php-cs-fixer fix"
+    },
+    "scripts-descriptions": {
+        "test": "Run unit tests (mocked HTTP, no network)",
+        "test:contract": "Run contract tests against a Prism mock (needs PRISM_URL; see scripts/contract-test.sh)",
+        "analyse": "Run PHPStan at level max",
+        "cs": "Check code style (PER-CS) without changing files",
+        "cs:fix": "Fix code style"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
