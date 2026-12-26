@@ -131,7 +131,7 @@ final class ErrorsTest extends TestCase
 
     public function testConnectionFailure(): void
     {
-        $client = $this->client([new ConnectException('cURL error 7: Failed to connect', new Request('GET', '/'), null, ['errno' => 7])], maxRetries: 0);
+        $client = $this->client([new ConnectException('cURL error 7: Failed to connect', new Request('GET', '/'))], maxRetries: 0);
 
         try {
             $client->messages->usage();
@@ -144,7 +144,7 @@ final class ErrorsTest extends TestCase
 
     public function testTimeout(): void
     {
-        $client = $this->client([new ConnectException('cURL error 28: Operation timed out after 30001 milliseconds', new Request('GET', '/'), null, ['errno' => 28])], maxRetries: 0);
+        $client = $this->client([new ConnectException('cURL error 28: SSL connection timeout', new Request('GET', '/'))], maxRetries: 0);
 
         $this->expectException(TimeoutException::class);
         $client->messages->usage();

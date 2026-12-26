@@ -6,9 +6,7 @@ namespace PocketAlert\Internal;
 
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\BadResponseException;
-use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\GuzzleException;
-use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\RequestOptions;
 use PocketAlert\Exception\ApiException;
@@ -33,7 +31,8 @@ final class Transport
     /** A longer Retry-After means the daily limit, which resets in hours: surface it instead of blocking. */
     private const MAX_RETRY_AFTER = 60.0;
 
-    private const CURLE_OPERATION_TIMEDOUT = 28;
+    /** Read from the message: Guzzle 7 and 8 share no other way to tell a timeout apart. */
+    private const TIMEOUT_MESSAGE = '/cURL error 28\b|timed out/i';
 
     /** @var \Closure(float): void */
     private readonly \Closure $sleeper;
@@ -183,11 +182,7 @@ final class Transport
 
     private static function connectionError(GuzzleException $e): ConnectionException
     {
-        $context = $e instanceof RequestException || $e instanceof ConnectException ? $e->getHandlerContext() : [];
-        $timedOut = ($context['errno'] ?? null) === self::CURLE_OPERATION_TIMEDOUT
-            || stripos($e->getMessage(), 'timed out') !== false;
-
-        return $timedOut
+        return preg_match(self::TIMEOUT_MESSAGE, $e->getMessage()) === 1
             ? new TimeoutException('Request timed out: ' . $e->getMessage(), 0, $e)
             : new ConnectionException('Connection error: ' . $e->getMessage(), 0, $e);
     }

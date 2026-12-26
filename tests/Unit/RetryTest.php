@@ -201,7 +201,7 @@ final class RetryTest extends TestCase
     public function testGetIsRetriedOnConnectionError(): void
     {
         $messages = new Messages($this->transport([
-            new ConnectException('cURL error 28: Operation timed out', new Request('GET', '/'), null, ['errno' => 28]),
+            new ConnectException('cURL error 28: Operation timed out', new Request('GET', '/')),
             self::json(self::USAGE),
         ]));
 

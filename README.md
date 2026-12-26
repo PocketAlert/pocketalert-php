@@ -26,7 +26,7 @@ Send push notifications from your code, ask for an approval and wait for the ans
 - **Images.** Attach a picture by URL or upload a file.
 - **Manage everything.** Messages, applications, devices, webhooks with request history, and API keys. `iterate()` pages through the whole history for you.
 - **Safe retries.** Failed requests are retried with backoff, but never in a way that could deliver a push twice.
-- **Typed, one dependency.** PHP 8.1+, Guzzle 7, readonly response models and enums. [Laravel](#laravel) setup takes a minute.
+- **Typed, one dependency.** PHP 8.1+, Guzzle 7 or 8, readonly response models and enums. [Laravel](#laravel) setup takes a minute.
 
 ## Quick start
 
@@ -404,7 +404,7 @@ bash scripts/contract-test.sh  # contract tests against a Prism mock of spec/ope
 **Release.** Update `Client::VERSION` and [CHANGELOG.md](CHANGELOG.md), merge to `main`, then push a matching tag:
 
 ```bash
-git tag v0.1.0 && git push origin v0.1.0
+git tag v0.1.1 && git push origin v0.1.1
 ```
 
 The release workflow checks that the tag matches the version, runs the tests, and creates the GitHub release. Packagist picks up the tag on its own.
