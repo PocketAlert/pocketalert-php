@@ -122,6 +122,8 @@ final class Transport
                 $response = $this->http->send($request, [
                     RequestOptions::TIMEOUT => $timeout,
                     RequestOptions::HTTP_ERRORS => false,
+                    // No API call needs one, and Guzzle would forward the Token header to another host.
+                    RequestOptions::ALLOW_REDIRECTS => false,
                 ]);
             } catch (BadResponseException $e) {
                 $response = $e->getResponse();

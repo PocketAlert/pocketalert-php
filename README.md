@@ -26,7 +26,7 @@ Send push notifications from your code, ask for an approval and wait for the ans
 - **Images.** Attach a picture by URL or upload a file.
 - **Manage everything.** Messages, applications, devices, webhooks with request history, and API keys. `iterate()` pages through the whole history for you.
 - **Safe retries.** Failed requests are retried with backoff, but never in a way that could deliver a push twice.
-- **Typed, one dependency.** PHP 8.1+, Guzzle 7 or 8, readonly response models and enums. [Laravel](#laravel) setup takes a minute.
+- **Typed, one dependency.** PHP 8.1+, Guzzle 7 or 8, readonly response models and enums. There is a [Laravel package](#laravel) too.
 
 ## Quick start
 
@@ -291,28 +291,20 @@ $client->apiKeys->delete($key->tid);
 
 ## Laravel
 
-Register the client as a singleton in a service provider:
+[`pocketalert/laravel-client`](https://github.com/PocketAlert/laravel-client) is this SDK with a
+notification channel, a push when a queued job fails, a facade and a fake for tests:
 
-```php
-// app/Providers/AppServiceProvider.php
-use PocketAlert\Client;
-
-public function register(): void
-{
-    $this->app->singleton(Client::class, fn () => new Client(
-        apiKey: config('services.pocketalert.key'),
-    ));
-}
+```bash
+composer require pocketalert/laravel-client
 ```
 
 ```php
-// config/services.php
-'pocketalert' => ['key' => env('POCKETALERT_API_KEY')],
+use PocketAlert\Laravel\Facades\PocketAlert;
+
+PocketAlert::send('Deploy finished', 'v1.4.2 is live');
 ```
 
-Then type-hint `PocketAlert\Client` in controllers, jobs or listeners. The older
-[`pocketalert/laravel-client`](https://packagist.org/packages/pocketalert/laravel-client) package
-only covers sending messages; new code should use this SDK.
+It supports Laravel 12 and 13. Without the package, register `PocketAlert\Client` as a singleton in a service provider.
 
 ## Error handling
 
@@ -386,7 +378,7 @@ decoded JSON is always available as `$model->raw`.
 
 ## Other SDKs and tools
 
-[Node.js](https://github.com/PocketAlert/pocketalert-node) · [Python](https://github.com/PocketAlert/pocketalert-python) · [Go](https://github.com/PocketAlert/pocketalert-go) · [CLI](https://github.com/PocketAlert/cli)
+[Laravel](https://github.com/PocketAlert/laravel-client) · [Node.js](https://github.com/PocketAlert/pocketalert-node) · [Python](https://github.com/PocketAlert/pocketalert-python) · [Go](https://github.com/PocketAlert/pocketalert-go) · [CLI](https://github.com/PocketAlert/cli)
 
 <details>
 <summary><b>Development</b></summary>
@@ -404,7 +396,7 @@ bash scripts/contract-test.sh  # contract tests against a Prism mock of spec/ope
 **Release.** Update `Client::VERSION` and [CHANGELOG.md](CHANGELOG.md), merge to `main`, then push a matching tag:
 
 ```bash
-git tag v0.1.1 && git push origin v0.1.1
+git tag v0.1.2 && git push origin v0.1.2
 ```
 
 The release workflow checks that the tag matches the version, runs the tests, and creates the GitHub release. Packagist picks up the tag on its own.

@@ -25,6 +25,10 @@ final class Params
             if (trim($tid) === '') {
                 throw new \InvalidArgumentException('A resource TID must be a non-empty string');
             }
+            // URL normalization drops dot segments, so such a TID would address the whole collection.
+            if ($tid === '.' || $tid === '..') {
+                throw new \InvalidArgumentException(sprintf('"%s" is not a valid TID', $tid));
+            }
         }
 
         return vsprintf($format, array_map(rawurlencode(...), $tids));

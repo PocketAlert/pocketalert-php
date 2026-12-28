@@ -151,6 +151,12 @@ final class Messages
      */
     public function delete(string $tid): void
     {
+        // DELETE /v1/messages/bulk deletes every message on the account, and the server redirects
+        // the same path with a slash at the end to it.
+        if (in_array('bulk', array_map(trim(...), explode('/', $tid)), true)) {
+            throw new \InvalidArgumentException('"bulk" is not a message TID');
+        }
+
         $this->transport->send('DELETE', Params::path('/v1/messages/%s', $tid));
     }
 

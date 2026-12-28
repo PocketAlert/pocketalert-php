@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-28
+
+### Security
+
+- `$client->messages->delete('bulk')` is refused before any request. It reached `DELETE /v1/messages/bulk`, which
+  deletes every message on the account. Ids that are `.` or `..` are refused as well.
+- Redirects are no longer followed. No API call needs one, and a redirect to another host would have
+  received the API key in the `Token` header.
+
 ## [0.1.1] - 2026-12-26
 
 ### Fixed
@@ -34,5 +43,6 @@ Initial release.
   `QuestionTimeoutException` / `QuestionCancelledException`. `maxWait` gives up early and cancels the question.
 - Models `Question`, `QuestionAnswer`, input class `QuestionOption`, enum `QuestionStatus`.
 
+[0.1.2]: https://github.com/PocketAlert/pocketalert-php/releases/tag/v0.1.2
 [0.1.1]: https://github.com/PocketAlert/pocketalert-php/releases/tag/v0.1.1
 [0.1.0]: https://github.com/PocketAlert/pocketalert-php/releases/tag/v0.1.0

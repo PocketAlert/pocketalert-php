@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace PocketAlert\Tests\Unit;
 
+use GuzzleHttp\Psr7\Response;
 use PocketAlert\Client;
+use PocketAlert\Exception\ApiException;
 use PocketAlert\Exception\ConfigurationException;
 use PocketAlert\Exception\PocketAlertException;
 use PocketAlert\Tests\TestCase;
@@ -41,6 +43,19 @@ final class ClientTest extends TestCase
         $request = $this->request();
         self::assertSame('key-123', $request->getHeaderLine('Token'));
         self::assertFalse($request->hasHeader('Authorization'));
+    }
+
+    public function testDoesNotFollowRedirects(): void
+    {
+        $client = $this->client([new Response(302, ['Location' => 'https://other.test/']), self::json([])]);
+
+        try {
+            $client->messages->usage();
+            self::fail('Expected ApiException');
+        } catch (ApiException $e) {
+            self::assertSame(302, $e->statusCode);
+            self::assertCount(1, $this->history);
+        }
     }
 
     public function testSendsBearerTokenAsAuthorizationHeader(): void

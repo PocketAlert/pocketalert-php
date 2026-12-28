@@ -441,4 +441,25 @@ final class MessagesTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $client->messages->delete('');
     }
+
+    #[DataProvider('collectionTids')]
+    public function testDeleteRefusesTidsThatAddressTheCollection(string $tid): void
+    {
+        $client = $this->client([self::success()]);
+
+        try {
+            $client->messages->delete($tid);
+            self::fail('Expected InvalidArgumentException');
+        } catch (\InvalidArgumentException) {
+            self::assertSame([], $this->history);
+        }
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function collectionTids(): array
+    {
+        return ['every message' => ['bulk'], 'redirected to bulk' => ['bulk/'], 'dot' => ['.'], 'dots' => ['..']];
+    }
 }

@@ -24,7 +24,7 @@ use PocketAlert\Resource\Webhooks;
 
 final class Client
 {
-    public const VERSION = '0.1.1';
+    public const VERSION = '0.1.2';
 
     public const DEFAULT_BASE_URL = 'https://api.pocketalert.app';
 
